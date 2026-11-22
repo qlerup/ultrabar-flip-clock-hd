@@ -22,6 +22,7 @@ public final class ClockActivity extends Activity {
         }
     };
     private boolean listening;
+    private boolean shown;
     private FlipFace clock;
     private boolean use24Hour;
     private final SharedPreferences.OnSharedPreferenceChangeListener settings =
@@ -58,6 +59,25 @@ public final class ClockActivity extends Activity {
         clock.configure(ClockTheme.selected(this), use24Hour,
                 ClockTheme.prefs(this).getBoolean("showDate", true),
                 ClockTheme.prefs(this).getBoolean("showSeconds", false));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        shown = listening;
+        CoreScreensaverService.clockVisibilityChanged();
+    }
+
+    @Override
+    protected void onStop() {
+        shown = false;
+        CoreScreensaverService.clockVisibilityChanged();
+        super.onStop();
+    }
+
+    static boolean isVisible() {
+        ClockActivity activity = visible.get();
+        return activity != null && activity.shown;
     }
 
     static void stopVisibleClock() {

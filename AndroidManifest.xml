@@ -17,6 +17,13 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:scheme="screensaver" android:host="ultra-flip-hd" android:path="/start"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".StopActivity" android:exported="true"
+            android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
                 <data android:scheme="screensaver" android:host="ultra-flip-hd" android:path="/stop"/>
             </intent-filter>
         </activity>

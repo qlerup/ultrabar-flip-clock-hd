@@ -17,6 +17,9 @@ WiFi ADB and LineOS 1.0.9.
    and selects Flip Clock HD in place of the previous LineOS screensaver.
 4. Tap Core while the clock is showing to dismiss it. Launching the app
    directly on Core also opens the full-screen clock.
+Keep Studio connected, including in the Windows tray, so it can re-arm the
+LineOS 1.0.9 idle timer when the clock is dismissed.
+
 5. To restore the previous screensaver, remove Flip Clock HD from the layout
    and Background apps and deploy again.
 

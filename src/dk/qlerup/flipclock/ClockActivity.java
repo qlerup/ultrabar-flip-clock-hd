@@ -11,8 +11,10 @@ import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.MotionEvent;
 import android.view.View;
+import java.lang.ref.WeakReference;
 
 public final class ClockActivity extends Activity {
+    private static WeakReference<ClockActivity> visible = new WeakReference<>(null);
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -48,6 +50,7 @@ public final class ClockActivity extends Activity {
         setContentView(clock);
         registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
         listening = true;
+        visible = new WeakReference<>(this);
         ClockTheme.prefs(this).registerOnSharedPreferenceChangeListener(settings);
     }
 
@@ -57,16 +60,9 @@ public final class ClockActivity extends Activity {
                 ClockTheme.prefs(this).getBoolean("showSeconds", false));
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        if (isStop(intent)) finish();
-    }
-
-    private static boolean isStop(Intent intent) {
-        Uri uri = intent.getData();
-        return uri != null && "screensaver".equals(uri.getScheme())
-                && "ultra-flip-hd".equals(uri.getHost()) && "/stop".equals(uri.getPath());
+    static void stopVisibleClock() {
+        ClockActivity activity = visible.get();
+        if (activity != null) activity.dismiss();
     }
 
     private void dismiss() {
@@ -81,6 +77,7 @@ public final class ClockActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (visible.get() == this) visible.clear();
         if (listening) {
             unregisterReceiver(screenOff);
             ClockTheme.prefs(this).unregisterOnSharedPreferenceChangeListener(settings);

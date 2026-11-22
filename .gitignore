@@ -1,0 +1,5 @@
+/build/
+/app.apk
+/source.zip
+*.idsig
+*.p12

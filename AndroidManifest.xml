@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dk.qlerup.flipclock" android:versionCode="100" android:versionName="1.0.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="28"/>
+    <application android:label="Flip Clock HD" android:icon="@drawable/launcher"
+        android:allowBackup="false" android:debuggable="false"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <meta-data android:name="com.ultrabar.screensaver" android:value="ultra-flip-hd"/>
+        <activity android:name=".ClockActivity" android:screenOrientation="landscape"
+            android:exported="true" android:excludeFromRecents="true"
+            android:taskAffinity="dk.qlerup.flipclock.screensaver" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="screensaver" android:host="ultra-flip-hd" android:path="/start"/>
+                <data android:scheme="screensaver" android:host="ultra-flip-hd" android:path="/stop"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name=".StudioSettingsReceiver" android:exported="true"
+            android:permission="android.permission.DUMP"/>
+    </application>
+</manifest>

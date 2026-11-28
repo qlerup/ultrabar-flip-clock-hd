@@ -45,7 +45,11 @@ public final class ClockActivity extends Activity {
         clock = new FlipFace(this);
         configureClock();
         clock.setOnTouchListener((view, event) -> {
-            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) dismiss();
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN && !isFinishing()) {
+                finish();
+                overridePendingTransition(0, getResources().getIdentifier(
+                        "clock_slide_up", "anim", getPackageName()));
+            }
             return true;
         });
         setContentView(clock);

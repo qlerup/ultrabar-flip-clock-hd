@@ -12,7 +12,8 @@ WiFi ADB and LineOS 1.0.9.
 1. Install **Flip Clock HD** in the Studio Store. Add it to **Background apps**
    or the Core bar in the layout preview.
 2. Select Flip Clock HD in the editor to change the theme, date, seconds or
-   idle delay. Supported delays are 20, 40, 60, 80 and 100 seconds.
+   idle delay. Choose **Never** under **Show screensaver after** to pause automatic activation.
+   To resume, choose 20, 40, 60, 80 or 100 seconds and deploy again.
 3. Select **Deploy to Core**. Studio installs the app, applies its settings,
    and selects Flip Clock HD in place of the previous LineOS screensaver.
 4. Tap Core while the clock is showing to slide it up and reveal the underlying screen. Launching the app

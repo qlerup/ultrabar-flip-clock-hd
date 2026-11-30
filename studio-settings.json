@@ -62,6 +62,10 @@
         {
           "value": "100",
           "label": "100 seconds"
+        },
+        {
+          "value": "never",
+          "label": "Never"
         }
       ]
     }

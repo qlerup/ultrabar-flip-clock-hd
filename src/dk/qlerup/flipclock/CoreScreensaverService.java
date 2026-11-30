@@ -68,11 +68,16 @@ public final class CoreScreensaverService extends AccessibilityService {
     private void arm() {
         handler.removeCallbacks(idle);
         if (ClockActivity.isVisible() || !getSystemService(PowerManager.class).isInteractive()) return;
-        long delay = Long.parseLong(ClockTheme.prefs(this).getString("idleDelay", "60")) * 1000;
-        handler.postDelayed(idle, delay);
+        String delay = idleDelay();
+        if (!"never".equals(delay)) handler.postDelayed(idle, Long.parseLong(delay) * 1000L);
+    }
+
+    private String idleDelay() {
+        return ClockTheme.prefs(this).getString("idleDelay", "60");
     }
 
     private void showClock() {
+        if ("never".equals(idleDelay())) return;
         if (ClockActivity.isVisible() || !getSystemService(PowerManager.class).isInteractive()
                 || getSystemService(KeyguardManager.class).isKeyguardLocked()) return;
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("screensaver://ultra-flip-hd/start"),

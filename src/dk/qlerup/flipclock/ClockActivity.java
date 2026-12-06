@@ -62,7 +62,8 @@ public final class ClockActivity extends Activity {
     private void configureClock() {
         clock.configure(ClockTheme.selected(this), use24Hour,
                 ClockTheme.prefs(this).getBoolean("showDate", true),
-                ClockTheme.prefs(this).getBoolean("showSeconds", false));
+                ClockTheme.prefs(this).getBoolean("showSeconds", false),
+                "25".equals(ClockTheme.prefs(this).getString("christmasDay", "24")) ? 25 : 24);
     }
 
     @Override

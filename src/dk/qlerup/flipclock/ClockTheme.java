@@ -16,7 +16,8 @@ enum ClockTheme {
     MIDNIGHT("midnight", 0xffdceeff, 0xffa3c1d5,
             new Plates(194, 359, 532, 565, 917, 938, 1291, 1355, 1707, 1728, 2082),
             new Plates(192, 357, 530, 562, 792, 806, 1036, 1088, 1316, 1334, 1560,
-                    1612, 1838, 1858, 2084));
+                    1612, 1838, 1858, 2084)),
+    CHRISTMAS(GRAPHITE.asset, 0xffffe7b6, 0xffffe9c5, GRAPHITE.minutes, GRAPHITE.seconds);
 
     static final int ART_WIDTH = 2172;
     static final int ART_TOP = 94;

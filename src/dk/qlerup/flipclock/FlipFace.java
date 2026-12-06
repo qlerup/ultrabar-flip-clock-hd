@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.view.View;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -33,6 +34,12 @@ final class FlipFace extends View {
     private ClockTheme theme;
     private ClockTheme.Plates plates;
     private Bitmap image;
+    private Bitmap christmasPanel;
+    private final Rect panelBounds = new Rect(16, 20, 516, 548);
+    private final Paint sparkle = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private LocalDate countdownDate;
+    private int christmasDay;
+    private String countdown = "";
     private boolean use24Hour;
     private boolean showDate;
     private boolean showSeconds;
@@ -50,11 +57,16 @@ final class FlipFace extends View {
         text.setTextAlign(Paint.Align.CENTER);
     }
 
-    void configure(ClockTheme theme, boolean use24Hour, boolean showDate, boolean showSeconds) {
+    void configure(ClockTheme theme, boolean use24Hour, boolean showDate, boolean showSeconds, int christmasDay) {
         if (this.theme != theme || this.showSeconds != showSeconds) {
             String asset = "themes/" + theme.asset + (showSeconds ? "-seconds.webp" : ".webp");
             try (InputStream stream = getContext().getAssets().open(asset)) {
                 image = BitmapFactory.decodeStream(stream);
+                if (theme == ClockTheme.CHRISTMAS && christmasPanel == null) {
+                    try (InputStream panel = getContext().getAssets().open("themes/christmas-panel.jpg")) {
+                        christmasPanel = BitmapFactory.decodeStream(panel);
+                    }
+                }
             } catch (IOException error) {
                 throw new IllegalStateException("Missing clock artwork", error);
             }
@@ -65,6 +77,8 @@ final class FlipFace extends View {
         }
         this.use24Hour = use24Hour;
         this.showDate = showDate;
+        this.christmasDay = christmasDay;
+        countdownDate = null;
         refresh(LocalDateTime.now());
         invalidate();
     }
@@ -78,14 +92,24 @@ final class FlipFace extends View {
                 : String.format(Locale.ROOT, "%02d%02d", hour, minute);
         String nextWeekday = now.format(weekday).toUpperCase(locale);
         String nextDate = now.format(date);
-        if (!next.equals(time)) {
+        boolean christmas = theme == ClockTheme.CHRISTMAS;
+        boolean countdownChanged = christmas && !now.toLocalDate().equals(countdownDate);
+        if (countdownChanged) {
+            countdownDate = now.toLocalDate();
+            countdown = ChristmasCountdown.label(countdownDate, christmasDay, locale);
+            invalidate();
+        }
+        boolean timeChanged = !next.equals(time);
+        if (timeChanged) {
             oldTime = time.isEmpty() ? next : time;
             time = next;
             transition = SystemClock.uptimeMillis();
+            invalidate();
+        }
+        if (timeChanged || countdownChanged || !nextDate.equals(dateText) || getContentDescription() == null) {
             String spokenTime = time.substring(0, 2) + ":" + time.substring(2, 4);
             if (showSeconds) spokenTime += ":" + time.substring(4);
-            setContentDescription(spokenTime + " " + nextDate);
-            invalidate();
+            setContentDescription(spokenTime + " " + nextDate + (christmas ? " " + countdown : ""));
         }
         if (!nextDate.equals(dateText)) {
             weekdayText = nextWeekday;
@@ -121,7 +145,11 @@ final class FlipFace extends View {
         canvas.translate((getWidth() - width) / 2, (getHeight() - height) / 2);
         canvas.scale(width / artwork.width(), height / artwork.height());
         canvas.drawBitmap(image, null, artwork, photo);
-        if (showDate) drawDate(canvas);
+        if (theme == ClockTheme.CHRISTMAS) {
+            drawChristmas(canvas);
+        } else if (showDate) {
+            drawDate(canvas);
+        }
         float progress = Math.min(1f, (SystemClock.uptimeMillis() - transition) / (float) FLIP_MS);
         boolean animating = false;
         for (int i = 0; i < plates.bounds.length; i++) {
@@ -138,6 +166,34 @@ final class FlipFace extends View {
         }
         canvas.restore();
         if (animating) postInvalidateOnAnimation();
+    }
+
+    private void drawChristmas(Canvas canvas) {
+        canvas.drawBitmap(christmasPanel, null, panelBounds, photo);
+        // Gold glints stay in the decorative margins, clear of the countdown.
+        double phase = SystemClock.uptimeMillis() * (2 * Math.PI / 5200);
+        for (int i = 0; i < 6; i++) {
+            float x = i < 3 ? 62 + i * 41 : 340 + (i - 3) * 47;
+            float y = i < 3 ? 93 - i * 17 : 502 - (i - 3) * 20;
+            float glow = (float) Math.max(0, Math.sin(phase + i * 1.8));
+            sparkle.setColor(0xffffdd91);
+            sparkle.setAlpha((int) (200 * glow));
+            canvas.drawOval(x - 1.5f, y - 6 * glow, x + 1.5f, y + 6 * glow, sparkle);
+            canvas.drawOval(x - 5 * glow, y - 1, x + 5 * glow, y + 1, sparkle);
+        }
+        text.clearShadowLayer();
+        text.setTextScaleX(1f);
+        text.setColor(theme.dateColor);
+        if (showDate) {
+            text.setTypeface(DAY);
+            text.setTextSize(25);
+            canvas.drawText(weekdayText + "  " + dateText, 266, 228, text);
+        }
+        text.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        text.setTextSize(46);
+        text.setTextScaleX(Math.min(1f, 408f / text.measureText(countdown)));
+        canvas.drawText(countdown, 266, showDate ? 310 : 294, text);
+        postInvalidateDelayed(100);
     }
 
     private void drawDate(Canvas canvas) {

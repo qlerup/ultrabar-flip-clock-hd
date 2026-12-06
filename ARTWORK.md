@@ -2,6 +2,10 @@
 
 The built-in ImageGen tool generated the original art. The app uses wide crops of the blank mechanical clock faces. It renders the current time over the four photographed plates.
 
+## Christmas
+
+ImageGen created the red velvet side panel with a gold foil border, fir, berries and brass bells. The panel is paired with the Graphite four- and six-flap photographs. Android draws the countdown, glints and live digits over the artwork.
+
 ## Graphite
 
 Photorealistic product photograph for an ultra-wide live flip-clock screensaver. Show a physically built-in mechanical flip-clock cassette flush in a surrounding luxurious surface, head-on straight-on orthographic product photography, zero perspective or tilt. graphite-black anodized aluminum with matte charcoal flip plates, fine walnut grain below the unit and a narrow amber edge light, refined cinematic lighting. One SINGLE horizontal row of FOUR blank rectangular digit flaps, organized as precisely two equally sized pairs separated by a slight gap. Very clearly show the fine horizontal hinge seam halfway across each blank rectangular flap. The four digit flaps must have off-center middle placement about 60% across the total image, large, clean, matte and uniformly lit, flat front surfaces facing the camera, prepared for later live numerals. All four flaps same size and height. Rest of the central strip and left side is restrained tactile material and subtle shadow. Wide landscape image whose DIRECT CENTER HORIZONTAL STRIP (middle 30 percent of height) must contain ALL FOUR complete flaps and bezel, so it can be cropped to final 5:1 ultra-wide horizontal display without cutting them. Nothing else significant outside this strip. No digits, no graphics, no logos, no text, no display illuminations. Avoid symbols, colon, any extra switches, hands, characters or props. High-end believable sharp macro product photography.

@@ -19,6 +19,27 @@
         {
           "value": "MIDNIGHT",
           "label": "Midnight"
+        },
+        {
+          "value": "CHRISTMAS",
+          "label": "Christmas"
+        }
+      ]
+    },
+    {
+      "key": "christmasDay",
+      "label": "Christmas date",
+      "help": "Choose which day the Christmas theme counts down to.",
+      "type": "choice",
+      "default": "24",
+      "options": [
+        {
+          "value": "24",
+          "label": "24 December"
+        },
+        {
+          "value": "25",
+          "label": "25 December"
         }
       ]
     },

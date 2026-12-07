@@ -30,7 +30,7 @@ timeout or PC Standby's connection checks.
 - **Graphite** has charcoal plates, a warm edge highlight and walnut trim.
 - **Ivory** uses cream plates, a pale shell and a textured linen surround.
 - **Midnight** uses blue metal and cool edge lighting.
-- **Christmas** pairs the graphite flaps with a garnet velvet panel, fir branches and softly twinkling gold accents. In Studio, choose **Christmas date** to count down to 24 December (default) or 25 December. The countdown stays visible with the date hidden, shows a greeting on Christmas, and starts counting toward next year the following day.
+- **Christmas** shows a snowy Danish railway station, a decorated steam train and softly falling snow around a brass-framed green station clock. In the Studio **Theme** menu, select Christmas with no countdown, or choose the countdown to 24 or 25 December. With the countdown enabled it stays visible with the date hidden, shows a greeting on Christmas, and starts counting toward next year the following day.
 
 Each theme comes with matching four-flap and six-flap versions. Showing
 seconds uses the six-flap photograph. The clock follows Core's time, locale

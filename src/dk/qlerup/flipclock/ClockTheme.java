@@ -17,11 +17,14 @@ enum ClockTheme {
             new Plates(194, 359, 532, 565, 917, 938, 1291, 1355, 1707, 1728, 2082),
             new Plates(192, 357, 530, 562, 792, 806, 1036, 1088, 1316, 1334, 1560,
                     1612, 1838, 1858, 2084)),
-    CHRISTMAS(GRAPHITE.asset, 0xffffe7b6, 0xffffe9c5, GRAPHITE.minutes, GRAPHITE.seconds);
+    CHRISTMAS_PLAIN(0),
+    CHRISTMAS_24(24),
+    CHRISTMAS_25(25);
 
     static final int ART_WIDTH = 2172;
     static final int ART_TOP = 94;
     static final int ART_HEIGHT = 568;
+    final int christmasDay;
     final String asset;
     final int glyphColor;
     final int dateColor;
@@ -29,6 +32,22 @@ enum ClockTheme {
     final Plates seconds;
 
     ClockTheme(String asset, int glyphColor, int dateColor, Plates minutes, Plates seconds) {
+        this(asset, glyphColor, dateColor, minutes, seconds, -1);
+    }
+
+    ClockTheme(int christmasDay) {
+        this("christmas-station", 0xffffedc6, 0xffffedc6,
+                new Plates(188, 338, 488, 638, 838, 850, 1050, 1122, 1322, 1334, 1534),
+                new Plates(188, 338, 488, 559, 717, 729, 887, 922, 1080, 1092, 1250,
+                        1285, 1443, 1455, 1613), christmasDay);
+    }
+
+    boolean isChristmas() {
+        return christmasDay >= 0;
+    }
+
+    ClockTheme(String asset, int glyphColor, int dateColor, Plates minutes, Plates seconds, int christmasDay) {
+        this.christmasDay = christmasDay;
         this.asset = asset;
         this.glyphColor = glyphColor;
         this.dateColor = dateColor;
@@ -56,7 +75,12 @@ enum ClockTheme {
 
     static ClockTheme selected(Context context) {
         try {
-            return valueOf(prefs(context).getString("theme", GRAPHITE.name()));
+            SharedPreferences settings = prefs(context);
+            String choice = settings.getString("theme", GRAPHITE.name());
+            if ("CHRISTMAS".equals(choice)) {
+                return "25".equals(settings.getString("christmasDay", "24")) ? CHRISTMAS_25 : CHRISTMAS_24;
+            }
+            return valueOf(choice);
         } catch (IllegalArgumentException invalid) {
             return GRAPHITE;
         }

@@ -4,7 +4,7 @@ The built-in ImageGen tool generated the original art. The app uses wide crops o
 
 ## Christmas
 
-ImageGen created the red velvet side panel with a gold foil border, fir, berries and brass bells. The panel is paired with the Graphite four- and six-flap photographs. Android draws the countdown, glints and live digits over the artwork.
+ImageGen created a panoramic Danish Christmas railway station at dusk, with a candlelit tree, snowy village and wreath-decorated steam locomotive. The app builds the brass-framed green enamel clock and animates the split flaps and snowfall over the illustration.
 
 ## Graphite
 

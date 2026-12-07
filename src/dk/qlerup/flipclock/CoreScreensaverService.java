@@ -22,13 +22,16 @@ import android.view.accessibility.AccessibilityEvent;
 public final class CoreScreensaverService extends AccessibilityService {
     private static CoreScreensaverService connected;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean gameRunning;
+    private final Runnable recheckGame = this::syncGame;
     private final Runnable idle = this::showClock;
     private final SharedPreferences.OnSharedPreferenceChangeListener settings =
             (preferences, key) -> { if ("idleDelay".equals(key)) arm(); };
     private final BroadcastReceiver display = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) handler.removeCallbacks(idle);
-            else arm();
+            else if (GameSession.CHANGED.equals(intent.getAction())) syncGame();
+            else { syncGame(); arm(); }
         }
     };
     private View touchWatcher;
@@ -55,9 +58,11 @@ public final class CoreScreensaverService extends AccessibilityService {
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_ON);
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_USER_PRESENT);
+        filter.addAction(GameSession.CHANGED);
         registerReceiver(display, filter);
         ClockTheme.prefs(this).registerOnSharedPreferenceChangeListener(settings);
         connected = this;
+        syncGame();
         arm();
     }
 
@@ -65,9 +70,20 @@ public final class CoreScreensaverService extends AccessibilityService {
         if (connected != null) connected.arm();
     }
 
+    private void syncGame() {
+        handler.removeCallbacks(recheckGame);
+        long remaining = GameSession.remaining(this);
+        boolean wasRunning = gameRunning;
+        gameRunning = remaining > 0;
+        if (gameRunning) {
+            handler.removeCallbacks(idle);
+            handler.postDelayed(recheckGame, remaining);
+        } else if (wasRunning) arm();
+    }
+
     private void arm() {
         handler.removeCallbacks(idle);
-        if (ClockActivity.isVisible() || !getSystemService(PowerManager.class).isInteractive()) return;
+        if (gameRunning || ClockActivity.isVisible() || !getSystemService(PowerManager.class).isInteractive()) return;
         String delay = idleDelay();
         if (!"never".equals(delay)) handler.postDelayed(idle, Long.parseLong(delay) * 1000L);
     }
@@ -78,7 +94,8 @@ public final class CoreScreensaverService extends AccessibilityService {
 
     private void showClock() {
         if ("never".equals(idleDelay())) return;
-        if (ClockActivity.isVisible() || !getSystemService(PowerManager.class).isInteractive()
+        syncGame();
+        if (gameRunning || ClockActivity.isVisible() || !getSystemService(PowerManager.class).isInteractive()
                 || getSystemService(KeyguardManager.class).isKeyguardLocked()) return;
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("screensaver://ultra-flip-hd/start"),
                 this, ClockActivity.class);
@@ -95,6 +112,7 @@ public final class CoreScreensaverService extends AccessibilityService {
     @Override public void onDestroy() {
         if (connected == this) {
             connected = null;
+            handler.removeCallbacks(recheckGame);
             handler.removeCallbacks(idle);
             unregisterReceiver(display);
             ClockTheme.prefs(this).unregisterOnSharedPreferenceChangeListener(settings);

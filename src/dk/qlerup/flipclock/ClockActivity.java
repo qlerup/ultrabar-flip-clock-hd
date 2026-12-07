@@ -18,7 +18,8 @@ public final class ClockActivity extends Activity {
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            finish();
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction()) ||
+                    (getIntent().getData() != null && GameSession.remaining(context) > 0)) dismiss();
         }
     };
     private boolean listening;
@@ -53,10 +54,18 @@ public final class ClockActivity extends Activity {
             return true;
         });
         setContentView(clock);
-        registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        IntentFilter events = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        events.addAction(GameSession.CHANGED);
+        registerReceiver(screenOff, events);
         listening = true;
         visible = new WeakReference<>(this);
         ClockTheme.prefs(this).registerOnSharedPreferenceChangeListener(settings);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (Intent.ACTION_MAIN.equals(intent.getAction()) && intent.getData() == null) setIntent(intent);
     }
 
     private void configureClock() {
@@ -68,6 +77,10 @@ public final class ClockActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        if (listening && getIntent().getData() != null && GameSession.remaining(this) > 0) {
+            dismiss();
+            return;
+        }
         shown = listening;
         CoreScreensaverService.clockVisibilityChanged();
     }

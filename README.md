@@ -57,3 +57,5 @@ verifies `app.apk`. Keep the keystore private for future updates.
 
 The exact Store source archive is produced by
 `git archive --format=zip --output=source.zip HEAD`.
+
+With Game Helper 1.0.9 or later, the automatic clock closes when an enabled game starts. The configured idle delay starts again when the game stops or its status expires.
